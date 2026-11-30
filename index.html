@@ -124,6 +124,7 @@ input[type=range]{width:100%;accent-color:var(--ac);height:28px}
     </label>
     <div class="chips" id="cats"></div>
     <div id="cont-wrap"></div>
+    <div id="picks-wrap"></div>
     <div class="row"><h2 id="ltitle">Tout</h2><button class="sort" id="sort"></button></div>
     <p class="count" id="hint" hidden style="margin:-4px 0 6px"></p>
     <div class="count" id="count"></div>
@@ -212,6 +213,44 @@ const CATS=[
  ['philo','Philosophie','philosophy philosophie filosofía essai essays'],
  ['religion','Spiritualité','religion spiritualité bible religión mythologie mythology']
 ];
+/* Sélection de livres simples : [mots du titre, auteur, petite note] */
+const PICKS={
+ fr:[
+  ['bonheur','Alain','Courts textes positifs'],
+  ['maîtrise OR maitrise OR autosuggestion','Coué OR Coue','Méthode Coué'],
+  ['Manuel','Épictète OR Epictete OR Epictetus','Sagesse stoïcienne'],
+  ['brièveté OR brievete','Sénèque OR Seneque OR Seneca','Bien utiliser son temps'],
+  ['Pensées OR Pensees','"Marc Aurèle" OR "Marc-Aurèle" OR "Marcus Aurelius" OR Aurèle','Pensées du soir'],
+  ['foules','Bon','Psychologie des foules'],
+  ['moulin','Daudet','Contes de Provence'],
+  ['Candide','Voltaire','Court et drôle'],
+  ['Horla','Maupassant','Nouvelle'],
+  ['contes','Perrault','Contes classiques'],
+  ['fables','Fontaine','Fables'],
+  ['"quatre-vingts jours" OR "80 jours"','Verne','Aventure facile']
+ ],
+ es:[
+  ['brevedad','Séneca OR Seneca','Sabiduría estoica'],
+  ['Meditaciones OR Pensamientos','"Marco Aurelio" OR Aurelio','Reflexiones'],
+  ['Platero','Jiménez OR Jimenez','Prosa poética'],
+  ['Lazarillo','Anónimo OR Anonimo OR Anonymous','Clásico corto'],
+  ['selva','Quiroga','Cuentos'],
+  ['Leyendas','Bécquer OR Becquer','Leyendas'],
+  ['ejemplares','Cervantes','Novelas cortas'],
+  ['fábulas OR fabulas','Esopo OR Samaniego OR Iriarte OR Aesop','Fábulas']
+ ],
+ en:[
+  ['"As a Man Thinketh"','Allen','Mindset classic'],
+  ['Meditations','Aurelius','Stoic wisdom'],
+  ['"Self-Reliance" OR Essays','Emerson','Confidence'],
+  ['"24 Hours"','Bennett','Productivity'],
+  ['"Talks to Teachers" OR Psychology','"William James"','Psychology'],
+  ['"Shortness of Life" OR Brevity','Seneca','Stoic wisdom'],
+  ['Fables','Aesop','Short fables'],
+  ['Alice','Carroll','Easy story']
+ ]
+};
+const picksCache={};
 const SORTS=[['downloads desc','Les plus écoutés'],['publicdate desc','Les plus récents'],['titleSorter asc','Titre A → Z']];
 
 let lang=store.get('lang','fr'),cat='all',sortI=0,text='',page=1,total=0,loading=false,reqId=0;
@@ -277,7 +316,7 @@ $('sort').onclick=()=>{sortI=(sortI+1)%SORTS.length;$('sort').textContent=SORTS[
 let qt;$('q').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{text=e.target.value;load(true)},450)};
 $('q').onkeydown=e=>{if(e.key==='Enter'){clearTimeout(qt);text=e.target.value;e.target.blur();load(true)}};
 function renderLang(){document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));$('q').placeholder=PH[lang]}
-$('lang').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.l===lang)return;lang=b.dataset.l;store.set('lang',lang);renderLang();load(true)};
+$('lang').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.l===lang)return;lang=b.dataset.l;store.set('lang',lang);renderLang();renderPicks();load(true)};
 
 /* ---------- Bibliothèque ---------- */
 function curList(){return Object.entries(progress).map(([id,p])=>({id,...p})).sort((a,b)=>b.at-a.at)}
@@ -285,6 +324,21 @@ function pctOf(p){return p.n?Math.min(1,(p.i+(p.d?p.t/p.d:0))/p.n):0}
 function renderContinue(){
   const l=curList().slice(0,10);
   $('cont-wrap').innerHTML=l.length?`<div class="row"><h2>Reprendre</h2></div><div class="hscroll">${l.map(p=>cardHTML(p,pctOf(p))).join('')}</div>`:'';
+}
+async function renderPicks(){
+  const l=lang,w=$('picks-wrap'),head='<div class="row"><h2>Livres simples pour commencer</h2></div>';
+  if(!picksCache[l]){
+    w.innerHTML=head+`<div class="hscroll">${Array(6).fill('<div class="card skel"><div class="cov"></div></div>').join('')}</div>`;
+    const res=await Promise.all((PICKS[l]||[]).map(async([t,c,note])=>{try{
+      const p=new URLSearchParams({q:`collection:librivoxaudio AND mediatype:audio AND language:${LANGS[l]} AND title:(${t}) AND creator:(${c})`,rows:'1',output:'json'});
+      ['identifier','title','creator'].forEach(f=>p.append('fl[]',f));p.append('sort[]','downloads desc');
+      const r=await fetch('https://archive.org/advancedsearch.php?'+p);if(!r.ok)return null;
+      const d=(await r.json()).response.docs[0];return d?{id:d.identifier,title:one(d.title)||d.identifier,creator:note}:null}catch(e){return null}}));
+    const seen=new Set();picksCache[l]=res.filter(d=>d&&!seen.has(d.id)&&seen.add(d.id));
+  }
+  if(l!==lang)return;
+  const ok=picksCache[l];
+  w.innerHTML=ok.length?head+`<div class="hscroll">${ok.map(d=>cardHTML(d)).join('')}</div>`:'';
 }
 function renderLib(){
   const c=curList(),f=Object.entries(favs).map(([id,v])=>({id,...v}));
@@ -407,7 +461,7 @@ const last=curList()[0];
 if(last){getMeta(last.id).then(b=>{if(book)return;book=b;track=Math.min(last.i,b.tracks.length-1);if(!b.tracks.length){book=null;return}
   au.src=b.tracks[track].url;au.addEventListener('loadedmetadata',()=>{au.currentTime=last.t||0;tick()},{once:true});ui();session()}).catch(()=>{})}
 
-renderLang();renderCats();renderContinue();$('sort').textContent=SORTS[sortI][1]+' ⌄';load(true);
+renderLang();renderCats();renderContinue();renderPicks();$('sort').textContent=SORTS[sortI][1]+' ⌄';load(true);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
