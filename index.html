@@ -125,6 +125,7 @@ input[type=range]{width:100%;accent-color:var(--ac);height:28px}
     <div class="chips" id="cats"></div>
     <div id="cont-wrap"></div>
     <div class="row"><h2 id="ltitle">Tout</h2><button class="sort" id="sort"></button></div>
+    <p class="count" id="hint" hidden style="margin:-4px 0 6px"></p>
     <div class="count" id="count"></div>
     <div class="grid" id="list"></div>
     <div id="sent"></div>
@@ -197,6 +198,8 @@ const LANGS={fr:'(French OR fre OR fra)',es:'(Spanish OR spa)',en:'(English OR e
 const PH={fr:'Titre ou auteur (Hugo, Verne…)',es:'Título o autor (Cervantes…)',en:'Title or author (Dickens…)'};
 const CATS=[
  ['all','Tout',''],
+ ['debut','Pour débuter','','(creator:(Coué OR Coue OR Alain OR Épictète OR Epictete OR Epictetus OR Sénèque OR Seneque OR Seneca OR Séneca OR "Marc Aurèle" OR "Marcus Aurelius" OR "Marco Aurelio" OR "James Allen" OR "William James" OR "Le Bon" OR "Ralph Waldo Emerson" OR "Benjamin Franklin") OR title:(bonheur OR happiness OR felicidad OR "As a Man Thinketh" OR "Propos"))','Textes courts et clairs : bonheur, confiance en soi, sagesse antique (Sénèque, Épictète, Marc Aurèle, Coué, Alain…).'],
+ ['psycho','Psychologie','psychology psychologie psicología psychanalyse psychoanalysis psychoanalyse "self-help" "self help" "développement personnel" autosuggestion "mental health"','','Psychologie, développement personnel, fonctionnement de l\'esprit.'],
  ['roman','Romans','fiction roman romans novel novela'],
  ['policier','Policier','detective mystery policier crime polar misterio'],
  ['aventure','Aventure','adventure aventure aventures aventuras'],
@@ -234,7 +237,8 @@ function kw(s){/* garde les expressions entre guillemets */return (s.match(/"[^"
 function buildQ2(){
   let q=`collection:librivoxaudio AND mediatype:audio AND language:${LANGS[lang]}`;
   const c=CATS.find(x=>x[0]===cat);
-  if(c&&c[2]){const k=kw(c[2]);q+=` AND (subject:(${k}) OR description:(${k}))`}
+  if(c&&c[3])q+=` AND ${c[3]}`;
+  else if(c&&c[2]){const k=kw(c[2]);q+=` AND (subject:(${k}) OR description:(${k}))`}
   const t=text.replace(/[^\p{L}\p{N}\s'-]/gu,' ').trim();
   if(t){const w=t.split(/\s+/).join(' AND ');q+=` AND (title:(${w}) OR creator:(${w}))`}
   return q;
@@ -267,7 +271,8 @@ $('more').onclick=()=>{page++;load(false)};
 new IntersectionObserver(es=>{if(es[0].isIntersecting&&!$('more').hidden&&!loading){page++;load(false)}},{rootMargin:'400px'}).observe($('sent'));
 
 function renderCats(){$('cats').innerHTML=CATS.map(c=>`<button class="chip${c[0]===cat?' on':''}" data-c="${c[0]}">${c[1]}</button>`).join('')}
-$('cats').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;renderCats();$('ltitle').textContent=CATS.find(c=>c[0]===cat)[1];load(true)};
+$('cats').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;renderCats();$('ltitle').textContent=CATS.find(c=>c[0]===cat)[1];renderHint();load(true)};
+function renderHint(){const h=(CATS.find(c=>c[0]===cat)||[])[4];$('hint').textContent=h||'';$('hint').hidden=!h}
 $('sort').onclick=()=>{sortI=(sortI+1)%SORTS.length;$('sort').textContent=SORTS[sortI][1]+' ⌄';load(true)};
 let qt;$('q').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{text=e.target.value;load(true)},450)};
 $('q').onkeydown=e=>{if(e.key==='Enter'){clearTimeout(qt);text=e.target.value;e.target.blur();load(true)}};
