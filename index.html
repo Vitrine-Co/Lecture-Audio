@@ -204,6 +204,7 @@ const PH={fr:'Titre ou auteur (Hugo, Verne…)',es:'Título o autor (Cervantes�
 const CATS=[
  ['all','Tout',''],
  ['debut','Pour débuter','','(creator:(Coué OR Coue OR Alain OR Épictète OR Epictete OR Epictetus OR Sénèque OR Seneque OR Seneca OR Séneca OR "Marc Aurèle" OR "Marcus Aurelius" OR "Marco Aurelio" OR "James Allen" OR "William James" OR "Le Bon" OR "Ralph Waldo Emerson" OR "Benjamin Franklin") OR title:(bonheur OR happiness OR felicidad OR "As a Man Thinketh" OR "Propos"))','Textes courts et clairs : bonheur, confiance en soi, sagesse antique (Sénèque, Épictète, Marc Aurèle, Coué, Alain…).'],
+ ['podcasts','Podcasts','','','Émissions gratuites en français, nouveaux épisodes chaque semaine. S\'ouvrent dans le navigateur ou Spotify.'],
  ['psycho','Psychologie','psychology psychologie psicología psychanalyse psychoanalysis psychoanalyse "self-help" "self help" "développement personnel" autosuggestion "mental health"','','Psychologie, développement personnel, fonctionnement de l\'esprit.'],
  ['roman','Romans','fiction roman romans novel novela'],
  ['policier','Policier','detective mystery policier crime polar misterio'],
@@ -272,9 +273,20 @@ const PSY=[
  ['Textes de Freud','Sigmund Freud','Plus difficile · psychanalyse',LA+'/?s=Freud','Litt. audio'],
  ['Grand bien vous fasse !','France Inter','Podcast · psychologie du quotidien','https://www.radiofrance.fr/franceinter/podcasts/grand-bien-vous-fasse','Podcast']
 ];
+const RF='https://www.radiofrance.fr/',SP=q=>'https://open.spotify.com/search/'+encodeURIComponent(q)+'/podcasts';
+const PODS=[
+ ['Grand bien vous fasse !','France Inter','Psychologie du quotidien',RF+'franceinter/podcasts/grand-bien-vous-fasse','Radio France'],
+ ['L\'Inconscient','France Inter','Psychanalyse expliquée',RF+'franceinter/podcasts/l-inconscient','Radio France'],
+ ['Psycho de poche','Psycho de poche','Psychologie en épisodes courts',SP('Psycho de poche'),'Spotify'],
+ ['Émotions','Louie Media','Mettre des mots sur ses émotions',SP('Émotions Louie Media'),'Spotify'],
+ ['La psychologie pour tous','Carole Pillet','Bases de la psychologie',SP('La psychologie pour tous'),'Spotify'],
+ ['Milgram de savoirs','Psychologie scientifique','Chercheurs qui vulgarisent',SP('Milgram de savoirs'),'Spotify'],
+ ['Les Chemins de la philosophie','France Culture','Philosophie accessible',RF+'franceculture/podcasts/les-chemins-de-la-philosophie','Radio France'],
+ ['La Conversation scientifique','France Culture','Sciences et esprit',RF+'franceculture/podcasts/la-conversation-scientifique','Radio France']
+];
+function extCards(list){return list.map(([t,a,l,u,src])=>`<a class="card" href="${esc(u)}" target="_blank" rel="noopener"><div class="cov"><div class="ini">${esc(t.replace(/^(le|la|les|l'|the)\s*/i,'').charAt(0).toUpperCase())}</div><span class="ext">${esc(src)} ↗</span></div><b>${esc(t)}</b><span>${esc(a)}</span><span class="lvl">${esc(l)}</span></a>`).join('')}
 function renderPsy(){
-  $('psy-wrap').innerHTML=`<div class="row"><h2>Psychologie · gratuit</h2></div><p class="count" style="margin:-6px 0 10px">Classés du plus simple au plus difficile. S'ouvrent sur le site d'origine.</p><div class="hscroll">${PSY.map(([t,a,l,u,src])=>`<a class="card" href="${esc(u)}" target="_blank" rel="noopener">${covHTML('',t).replace('<img loading="lazy" alt="" src="https://archive.org/services/img/">','')}<b>${esc(t)}</b><span>${esc(a)}</span><span class="lvl">${esc(l)}</span></a>`).join('')}</div>`;
-  $('psy-wrap').querySelectorAll('.cov').forEach((c,i)=>c.insertAdjacentHTML('beforeend',`<span class="ext">${esc(PSY[i][4])} ↗</span>`));
+  $('psy-wrap').innerHTML=`<div class="row"><h2>Psychologie · gratuit</h2></div><p class="count" style="margin:-6px 0 10px">Classés du plus simple au plus difficile. S'ouvrent sur le site d'origine.</p><div class="hscroll">${extCards(PSY)}</div>`;
 }
 const picksCache={};
 const SORTS=[['downloads desc','Les plus écoutés'],['publicdate desc','Les plus récents'],['titleSorter asc','Titre A → Z']];
@@ -311,6 +323,8 @@ function buildQ2(){
 async function load(reset){
   if(loading&&!reset)return;
   if(reset){page=1;$('list').innerHTML=Array(8).fill(`<div class="card skel">${'<div class="cov"></div>'}</div>`).join('');$('more').hidden=true;$('count').textContent=''}
+  const pod=cat==='podcasts';$('sort').hidden=pod;
+  if(pod){reqId++;loading=false;$('list').innerHTML=extCards(PODS);$('count').textContent=`${PODS.length} podcasts`;$('more').hidden=true;return}
   loading=true;const my=++reqId;
   const p=new URLSearchParams({q:buildQ2(),rows:'36',page:String(page),output:'json'});
   ['identifier','title','creator','downloads'].forEach(f=>p.append('fl[]',f));
