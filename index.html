@@ -49,7 +49,7 @@ header h1{font-size:30px}
 .more{display:block;margin:22px auto 0;padding:12px 22px;border-radius:99px;background:var(--sf);font-weight:600}
 .skel .cov{animation:pulse 1.2s infinite alternate}
 a.card{color:inherit;text-decoration:none}
-.ext{position:absolute;top:6px;right:6px;font:600 10.5px Inter,sans-serif;background:rgba(0,0,0,.55);color:#fff;padding:3px 7px;border-radius:99px}
+.ext{position:absolute;top:6px;right:6px;font:600 10.5px Inter,sans-serif;background:rgba(20,12,24,.82);color:#fff;padding:3px 7px;border-radius:99px}
 .lvl{font-size:11.5px;color:var(--ac2);margin-top:-5px}
 @keyframes pulse{to{opacity:.45}}
 /* Mini-lecteur + nav */
@@ -377,11 +377,14 @@ $('more').onclick=()=>{page++;load(false)};
 new IntersectionObserver(es=>{if(es[0].isIntersecting&&!$('more').hidden&&!loading){page++;load(false)}},{rootMargin:'400px'}).observe($('sent'));
 
 function renderCats(){$('cats').innerHTML=CATS.map(c=>`<button class="chip${c[0]===cat?' on':''}" data-c="${c[0]}">${c[1]}</button>`).join('')}
-$('cats').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;renderCats();$('ltitle').textContent=CATS.find(c=>c[0]===cat)[1];renderHint();load(true)};
+$('cats').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;renderCats();$('ltitle').textContent=CATS.find(c=>c[0]===cat)[1];renderHint();shelves();load(true);
+  const y=$('cats').getBoundingClientRect().top+scrollY-12;if(scrollY>y)scrollTo({top:y,behavior:'smooth'})};
+/* Les étagères de l'accueil ne s'affichent que sur « Tout » sans recherche : le résultat apparaît juste sous les catégories */
+function shelves(){const home=cat==='all'&&!text.trim();['cont-wrap','psy-wrap','picks-wrap'].forEach(id=>$(id).hidden=!home)}
 function renderHint(){const h=(CATS.find(c=>c[0]===cat)||[])[4];$('hint').textContent=h||'';$('hint').hidden=!h}
 $('sort').onclick=()=>{sortI=(sortI+1)%SORTS.length;$('sort').textContent=SORTS[sortI][1]+' ⌄';load(true)};
-let qt;$('q').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{text=e.target.value;load(true)},450)};
-$('q').onkeydown=e=>{if(e.key==='Enter'){clearTimeout(qt);text=e.target.value;e.target.blur();load(true)}};
+let qt;$('q').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{text=e.target.value;shelves();load(true)},450)};
+$('q').onkeydown=e=>{if(e.key==='Enter'){clearTimeout(qt);text=e.target.value;e.target.blur();shelves();load(true)}};
 function renderLang(){document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));$('q').placeholder=PH[lang]}
 $('lang').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.l===lang)return;lang=b.dataset.l;store.set('lang',lang);renderLang();renderPicks();load(true)};
 
