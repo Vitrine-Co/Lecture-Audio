@@ -48,6 +48,9 @@ header h1{font-size:30px}
 .msg{color:var(--mut);text-align:center;padding:34px 10px}
 .more{display:block;margin:22px auto 0;padding:12px 22px;border-radius:99px;background:var(--sf);font-weight:600}
 .skel .cov{animation:pulse 1.2s infinite alternate}
+a.card{color:inherit;text-decoration:none}
+.ext{position:absolute;top:6px;right:6px;font:600 10.5px Inter,sans-serif;background:rgba(0,0,0,.55);color:#fff;padding:3px 7px;border-radius:99px}
+.lvl{font-size:11.5px;color:var(--ac2);margin-top:-5px}
 @keyframes pulse{to{opacity:.45}}
 /* Mini-lecteur + nav */
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding-bottom:env(safe-area-inset-bottom)}
@@ -124,6 +127,7 @@ input[type=range]{width:100%;accent-color:var(--ac);height:28px}
     </label>
     <div class="chips" id="cats"></div>
     <div id="cont-wrap"></div>
+    <div id="psy-wrap"></div>
     <div id="picks-wrap"></div>
     <div class="row"><h2 id="ltitle">Tout</h2><button class="sort" id="sort"></button></div>
     <p class="count" id="hint" hidden style="margin:-4px 0 6px"></p>
@@ -246,10 +250,32 @@ const PICKS={
   ['"24 Hours"','Bennett','Productivity'],
   ['"Talks to Teachers" OR Psychology','"William James"','Psychology'],
   ['"Shortness of Life" OR Brevity','Seneca','Stoic wisdom'],
+  ['"Majesty of Calmness"','Jordan','Calm · 1 h 20'],
+  ['"Mental Efficiency"','Bennett','Focus · 2 h 50'],
+  ['"Mastery of Destiny"','Allen','Mindset · 1 h 50'],
+  ['"Dream Psychology"','Freud','Psychology · 6 h'],
   ['Fables','Aesop','Short fables'],
   ['Alice','Carroll','Easy story']
  ]
 };
+/* Psychologie : livres audio gratuits sur d'autres sites (s'ouvrent dans le navigateur) */
+const LA='https://www.litteratureaudio.com',AC='https://www.audiocite.net';
+const PSY=[
+ ['Propos sur le bonheur','Alain','Très facile · textes de 3 min',LA+'/livre-audio-gratuit-mp3/alain-propos-sur-le-bonheur.html','Litt. audio'],
+ ['La méthode Coué','Émile Coué','Facile · confiance en soi',LA+'/?s=Cou%C3%A9','Litt. audio'],
+ ['Il ne faut juger de notre bonheur…','Montaigne','Très facile · 6 min',AC+'/livres-audio-gratuits-philosophies/montaigne-essais--livre-i--ch-18--il-ne-faut-juger-de-notre-bonheur----.html','Audiocité'],
+ ['De la brièveté de la vie','Sénèque','Facile · 1 h 20',LA+'/livre-audio-gratuit-mp3/seneque-de-la-brievete-de-la-vie-2.html','Litt. audio'],
+ ['Manuel','Épictète','Facile · gérer ses émotions',LA+'/?s=%C3%89pict%C3%A8te','Litt. audio'],
+ ['Pensées pour moi-même','Marc Aurèle','Moyen · stoïcisme',LA+'/?s=Marc+Aur%C3%A8le','Litt. audio'],
+ ['Les Caractères – De l\'homme','La Bruyère','Moyen · 1 h 26',AC+'/livres-audio-gratuits-philosophies/jean-de-la-bruyere-les-caracteres-–-10-–-de-lhomme.html','Audiocité'],
+ ['Psychologie des foules','Gustave Le Bon','Moyen · psychologie sociale',LA+'/?s=Le+Bon','Litt. audio'],
+ ['Textes de Freud','Sigmund Freud','Plus difficile · psychanalyse',LA+'/?s=Freud','Litt. audio'],
+ ['Grand bien vous fasse !','France Inter','Podcast · psychologie du quotidien','https://www.radiofrance.fr/franceinter/podcasts/grand-bien-vous-fasse','Podcast']
+];
+function renderPsy(){
+  $('psy-wrap').innerHTML=`<div class="row"><h2>Psychologie · gratuit</h2></div><p class="count" style="margin:-6px 0 10px">Classés du plus simple au plus difficile. S'ouvrent sur le site d'origine.</p><div class="hscroll">${PSY.map(([t,a,l,u,src])=>`<a class="card" href="${esc(u)}" target="_blank" rel="noopener">${covHTML('',t).replace('<img loading="lazy" alt="" src="https://archive.org/services/img/">','')}<b>${esc(t)}</b><span>${esc(a)}</span><span class="lvl">${esc(l)}</span></a>`).join('')}</div>`;
+  $('psy-wrap').querySelectorAll('.cov').forEach((c,i)=>c.insertAdjacentHTML('beforeend',`<span class="ext">${esc(PSY[i][4])} ↗</span>`));
+}
 const picksCache={};
 const SORTS=[['downloads desc','Les plus écoutés'],['publicdate desc','Les plus récents'],['titleSorter asc','Titre A → Z']];
 
@@ -461,7 +487,7 @@ const last=curList()[0];
 if(last){getMeta(last.id).then(b=>{if(book)return;book=b;track=Math.min(last.i,b.tracks.length-1);if(!b.tracks.length){book=null;return}
   au.src=b.tracks[track].url;au.addEventListener('loadedmetadata',()=>{au.currentTime=last.t||0;tick()},{once:true});ui();session()}).catch(()=>{})}
 
-renderLang();renderCats();renderContinue();renderPicks();$('sort').textContent=SORTS[sortI][1]+' ⌄';load(true);
+renderLang();renderCats();renderContinue();renderPsy();renderPicks();$('sort').textContent=SORTS[sortI][1]+' ⌄';load(true);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
