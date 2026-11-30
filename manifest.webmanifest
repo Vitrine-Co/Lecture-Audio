@@ -1,0 +1,17 @@
+{
+  "name": "Écoute – livres audio",
+  "short_name": "Écoute",
+  "description": "Des milliers de livres audio gratuits, classés par genre.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#17121c",
+  "theme_color": "#17121c",
+  "lang": "fr",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

@@ -1,0 +1,10 @@
+ÉCOUTE – installation sur ton téléphone (5 min)
+
+1. Sur GitHub, crée un dépôt (ex. "ecoute") et envoie-y tous ces fichiers.
+2. Settings > Pages > Source : "Deploy from a branch", branche main, dossier / (root).
+3. Ouvre https://TON-PSEUDO.github.io/ecoute/ dans Chrome sur ton Redmi.
+4. Menu ⋮ > "Ajouter à l'écran d'accueil" / "Installer l'application".
+
+(Ça marche aussi en glissant le dossier sur app.netlify.com/drop.)
+Ouvrir index.html directement depuis les fichiers du téléphone ne marche PAS :
+il faut une adresse https.
