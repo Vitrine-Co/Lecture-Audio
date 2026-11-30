@@ -228,6 +228,7 @@ const PH={fr:'Titre ou auteur (Hugo, Verne…)',es:'Título o autor (Cervantes�
 const CATS=[
  ['all','Tout',''],
  ['debut','Pour débuter','','(creator:(Coué OR Coue OR Alain OR Épictète OR Epictete OR Epictetus OR Sénèque OR Seneque OR Seneca OR Séneca OR "Marc Aurèle" OR "Marcus Aurelius" OR "Marco Aurelio" OR "James Allen" OR "William James" OR "Le Bon" OR "Ralph Waldo Emerson" OR "Benjamin Franklin") OR title:(bonheur OR happiness OR felicidad OR "As a Man Thinketh" OR "Propos"))','Textes courts et clairs : bonheur, confiance en soi, sagesse antique (Sénèque, Épictète, Marc Aurèle, Coué, Alain…).'],
+ ['espagnol','Apprendre l\'espagnol','','','Pour débutant : commence par les podcasts, puis les histoires faciles en vitesse 0,75×.'],
  ['podcasts','Podcasts','','','Émissions gratuites en français, nouveaux épisodes chaque semaine. S\'ouvrent dans le navigateur ou Spotify.'],
  ['psycho','Psychologie','psychology psychologie psicología psychanalyse psychoanalysis psychoanalyse "self-help" "self help" "développement personnel" autosuggestion "mental health"','','Psychologie, développement personnel, fonctionnement de l\'esprit.'],
  ['roman','Romans','fiction roman romans novel novela'],
@@ -348,7 +349,8 @@ function buildQ2(){
 async function load(reset){
   if(loading&&!reset)return;
   if(reset){page=1;$('list').innerHTML=Array(8).fill(`<div class="card skel">${'<div class="cov"></div>'}</div>`).join('');$('more').hidden=true;$('count').textContent=''}
-  const pod=cat==='podcasts';$('sort').hidden=pod;
+  const pod=cat==='podcasts'||cat==='espagnol';$('sort').hidden=pod;
+  if(cat==='espagnol'){reqId++;loading=false;renderSpanish();return}
   if(pod){reqId++;loading=false;$('list').innerHTML=extCards(PODS);$('count').textContent=`${PODS.length} podcasts`;$('more').hidden=true;return}
   loading=true;const my=++reqId;
   const p=new URLSearchParams({q:buildQ2(),rows:'36',page:String(page),output:'json'});
@@ -390,15 +392,53 @@ function renderContinue(){
   const l=curList().slice(0,10);
   $('cont-wrap').innerHTML=l.length?`<div class="row"><h2>Reprendre</h2></div><div class="hscroll">${l.map(p=>cardHTML(p,pctOf(p))).join('')}</div>`:'';
 }
+const bookCache=new Map();
+async function findBook(l,t,c,note){const k=l+'|'+t+'|'+c;if(bookCache.has(k))return bookCache.get(k);let out=null;try{
+  const p=new URLSearchParams({q:`collection:librivoxaudio AND mediatype:audio AND language:${LANGS[l]} AND title:(${t}) AND creator:(${c})`,rows:'1',output:'json'});
+  ['identifier','title','creator'].forEach(f=>p.append('fl[]',f));p.append('sort[]','downloads desc');
+  const r=await fetch('https://archive.org/advancedsearch.php?'+p);
+  if(r.ok){const d=(await r.json()).response.docs[0];if(d)out={id:d.identifier,title:one(d.title)||d.identifier,creator:note}}}catch(e){}
+  if(out)bookCache.set(k,out);return out}
+/* ---------- Apprendre l'espagnol ---------- */
+const ES_PODS=[
+ ['Sí comprendo débutants','Paloma García','Expliqué en français · débutant','https://www.spreaker.com/podcast/si-comprendo-debutants-podcast-pour-apprendre-l-espagnol--4740132','Spreaker'],
+ ['Apprendre l\'espagnol pas à pas','Karim Joutet','En français · progressif',SP('Apprendre l\'Espagnol pas à pas Radio'),'Spotify'],
+ ['Coffee Break Spanish','Coffee Break Languages','Leçons de 15-20 min · explications en anglais','https://podcasts.apple.com/fr/podcast/coffee-break-spanish/id201598403','Podcasts'],
+ ['Español Automático','Español Automático','100 % espagnol, clair · débutant+',SP('Español Automático'),'Spotify'],
+ ['Españolistos','Andrea & Nate','Accent colombien · plus tard (intermédiaire)','https://soundcloud.com/espanolistos','SoundCloud']
+];
+const ES_EASY=[
+ ['fábulas OR fabulas','Samaniego','Fables courtes'],['fábulas OR fabulas','Iriarte','Fables courtes'],
+ ['fábulas OR fabulas','Esopo OR Aesop','Fables d\'Ésope'],['cuentos','Andersen','Contes'],
+ ['cuentos','Perrault','Contes'],['Platero','Jiménez OR Jimenez','Prose poétique'],['selva','Quiroga','Contes d\'animaux']
+];
+const ES_PAIRS=[
+ ['Fables d\'Ésope',['fables','Ésope OR Esope OR Aesop'],['fábulas OR fabulas','Esopo OR Aesop']],
+ ['Contes d\'Andersen',['contes','Andersen'],['cuentos','Andersen']],
+ ['Contes de Perrault',['contes','Perrault'],['cuentos','Perrault']],
+ ['Le Tour du monde en 80 jours',['"quatre-vingts jours" OR "80 jours"','Verne'],['vuelta OR "ochenta días" OR "80 días"','Verne']]
+];
+async function renderSpanish(){const my=reqId;
+  const sk=`<div class="hscroll">${Array(4).fill('<div class="card skel"><div class="cov"></div></div>').join('')}</div>`;
+  $('list').innerHTML=`<div style="grid-column:1/-1">
+    <h3 style="font-size:19px;margin:4px 0 4px">1. Podcasts pour débutants</h3><p class="count" style="margin:0 0 10px">Le plus efficace pour commencer. Un épisode par jour suffit.</p><div class="hscroll">${extCards(ES_PODS)}</div>
+    <h3 style="font-size:19px;margin:22px 0 4px">2. Histoires faciles en espagnol</h3><p class="count" style="margin:0 0 10px">Dans le lecteur, mets <b>Vitesse 0,75×</b>. Un mot nouveau ? Touche « Marque-page » et note-le.</p><div id="es-easy">${sk}</div>
+    <h3 style="font-size:19px;margin:22px 0 4px">3. Le même livre en FR puis en ES</h3><p class="count" style="margin:0 0 10px">Écoute un chapitre en français, puis le même en espagnol : tu connais déjà l'histoire, tu te concentres sur les mots.</p><div id="es-pairs">${sk}</div></div>`;
+  $('count').textContent='';$('more').hidden=true;
+  const easy=(await Promise.all(ES_EASY.map(([t,c,n])=>findBook('es',t,c,n)))).filter(Boolean),seen=new Set();
+  if(my!==reqId||cat!=='espagnol')return;
+  const u=easy.filter(d=>!seen.has(d.id)&&seen.add(d.id));
+  $('es-easy').innerHTML=u.length?`<div class="hscroll">${u.map(d=>cardHTML(d)).join('')}</div>`:'<p class="msg">Catalogue indisponible pour le moment, réessaie plus tard.</p>';
+  const pairs=await Promise.all(ES_PAIRS.map(async([name,fr,es])=>[name,await findBook('fr',fr[0],fr[1],'Version française'),await findBook('es',es[0],es[1],'Versión en español')]));
+  if(my!==reqId||cat!=='espagnol')return;
+  const ok=pairs.filter(([,a,b])=>a&&b);
+  $('es-pairs').innerHTML=ok.length?ok.map(([n,a,b])=>`<p style="margin:6px 0 8px;font-weight:600">${esc(n)}</p><div class="hscroll">${cardHTML(a)}${cardHTML(b)}</div>`).join(''):'<p class="msg">Pas de paire trouvée pour l\'instant dans le catalogue.</p>';
+}
 async function renderPicks(){
   const l=lang,w=$('picks-wrap'),head='<div class="row"><h2>Livres simples pour commencer</h2></div>';
   if(!picksCache[l]){
     w.innerHTML=head+`<div class="hscroll">${Array(6).fill('<div class="card skel"><div class="cov"></div></div>').join('')}</div>`;
-    const res=await Promise.all((PICKS[l]||[]).map(async([t,c,note])=>{try{
-      const p=new URLSearchParams({q:`collection:librivoxaudio AND mediatype:audio AND language:${LANGS[l]} AND title:(${t}) AND creator:(${c})`,rows:'1',output:'json'});
-      ['identifier','title','creator'].forEach(f=>p.append('fl[]',f));p.append('sort[]','downloads desc');
-      const r=await fetch('https://archive.org/advancedsearch.php?'+p);if(!r.ok)return null;
-      const d=(await r.json()).response.docs[0];return d?{id:d.identifier,title:one(d.title)||d.identifier,creator:note}:null}catch(e){return null}}));
+    const res=await Promise.all((PICKS[l]||[]).map(([t,c,note])=>findBook(l,t,c,note)));
     const seen=new Set();picksCache[l]=res.filter(d=>d&&!seen.has(d.id)&&seen.add(d.id));
   }
   if(l!==lang)return;
