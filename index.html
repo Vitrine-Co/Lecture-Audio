@@ -122,6 +122,16 @@ input[type=range]{width:100%;accent-color:var(--ac);height:28px}
 .dlg[hidden]{display:none}.dlg .box{width:100%;max-width:480px;background:var(--bg);border-radius:20px;padding:18px}
 .dlg textarea{width:100%;background:var(--sf);border:0;border-radius:12px;color:var(--ink);font:16px/1.4 Inter,sans-serif;padding:12px;margin:12px 0;resize:vertical}
 .dlg .acts{justify-content:flex-end;margin:0}
+.voice{background:var(--sf);border-radius:14px;padding:12px 14px;margin:0 0 16px;font-size:14.5px}
+.voice .vb{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.voice .opt{min-height:40px;padding:8px 14px;font-size:13.5px}
+.vers{list-style:none;margin:10px 0 0;padding:0}.vers li{display:flex;gap:8px;align-items:center;border-top:1px solid var(--sf2);padding:10px 0}
+.vers .vi{flex:1;font-size:14px}.vers .vi span{display:block;color:var(--mut);font-size:12.5px}
+.tts-box{width:100%;background:var(--sf);border-radius:16px;padding:16px;margin:4px 0 18px;text-align:left;font-size:17px;line-height:1.55;min-height:150px;max-height:42vh;overflow-y:auto}
+.tts-box .pv{color:var(--mut);font-size:15px}.tts-box mark{background:color-mix(in srgb,var(--ac) 28%,transparent);color:inherit;border-radius:4px;padding:1px 2px}
+.field{width:100%;background:var(--sf);border:0;border-radius:12px;color:var(--ink);font:16px Inter,sans-serif;padding:0 12px;height:46px}
+.vrow{display:flex;gap:8px;width:100%;margin-top:12px}.vrow select{flex:1}
+.res{list-style:none;margin:8px 0 0;padding:0;width:100%;text-align:left}.res li button{width:100%;text-align:left;padding:12px 4px;border-bottom:1px solid var(--sf2);min-height:48px}
+.res small{display:block;color:var(--mut);font-size:12.5px}
 .note{font-size:12.5px;color:var(--mut);text-align:center;margin-top:40px}
 .note a{color:var(--mut)}
 </style>
@@ -159,6 +169,8 @@ input[type=range]{width:100%;accent-color:var(--ac);height:28px}
     <div class="grid" id="lib-cur"></div>
     <div class="row"><h2>Mes favoris</h2></div>
     <div class="grid" id="lib-fav"></div>
+    <div class="row"><h2>Voix de synthèse</h2></div>
+    <div class="voice">Fais lire n'importe quel texte de Wikisource par une voix de femme de ton téléphone.<div class="vb"><button class="opt on" id="lib-tts">Ouvrir</button></div></div>
     <div class="row"><h2>Mes marque-pages</h2></div>
     <ul class="mk" id="lib-marks"></ul>
     <p class="note">Livres audio du domaine public enregistrés par les bénévoles de <a href="https://librivox.org" target="_blank" rel="noopener">LibriVox</a>, hébergés par <a href="https://archive.org" target="_blank" rel="noopener">Internet Archive</a>.</p>
@@ -204,6 +216,29 @@ input[type=range]{width:100%;accent-color:var(--ac);height:28px}
   </div>
 </div>
 
+<div class="sheet" id="s-tts" role="dialog" aria-label="Voix de synthèse">
+  <div class="top"><button class="ib" data-close="s-tts" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z"/></svg></button><b style="font-size:15px">Voix de synthèse</b><span style="width:44px"></span></div>
+  <div class="pl">
+    <form id="t-form" style="width:100%;display:flex;gap:8px"><input class="field" id="t-q" type="search" placeholder="Titre ou auteur (texte sur Wikisource)" enterkeyhint="search"><button class="btn" style="padding:0 16px">OK</button></form>
+    <ul class="res" id="t-res"></ul>
+    <div id="t-read" hidden style="width:100%">
+      <h2 id="t-title" style="margin-top:14px"></h2><div class="chn" id="t-ch"></div>
+      <div class="tts-box" id="t-box"></div>
+      <div class="ctr">
+        <button class="ib" id="t-prevc" aria-label="Chapitre précédent"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6L18 6v12z"/></svg></button>
+        <button class="ib" id="t-back" aria-label="Phrase précédente"><svg viewBox="0 0 24 24"><path d="M11 18V6l-8.5 6zm.5-6 8.5 6V6z"/></svg></button>
+        <button class="big" id="t-play" aria-label="Lecture"></button>
+        <button class="ib" id="t-fwd" aria-label="Phrase suivante"><svg viewBox="0 0 24 24"><path d="M4 18l8.5-6L4 6zm9-12v12l8.5-6z"/></svg></button>
+        <button class="ib" id="t-nextc" aria-label="Chapitre suivant"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18V6l8.5 6z"/></svg></button>
+      </div>
+      <div class="opts"><button class="opt" id="t-rate">Vitesse 1×</button><button class="opt" id="t-chs">Chapitres</button></div>
+      <ul class="res" id="t-chlist" hidden></ul>
+    </div>
+    <div style="width:100%;margin-top:22px;text-align:left"><b style="font-size:14px">Voix</b>
+      <div class="vrow"><select class="field" id="t-voice" aria-label="Voix"></select><button class="opt" id="t-test">Tester</button></div>
+      <p class="count" id="t-vnote" style="margin-top:8px">Les voix « femme » sont mises en premier. Pour en avoir d'autres : réglages du téléphone → Synthèse vocale → Google → installer des voix.</p></div>
+  </div>
+</div>
 <div class="dlg" id="dlg" hidden role="dialog" aria-label="Marque-page"><div class="box">
   <h3 style="font-size:20px">Marque-page</h3><p class="count" id="dlg-info" style="margin:4px 0 0"></p>
   <textarea id="dlg-note" rows="4" placeholder="Ce qui t'a marqué, une idée à retenir… (facultatif)"></textarea>
@@ -507,7 +542,7 @@ async function getMeta(id){
   files.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
   const d=new DOMParser().parseFromString(String(one(m.description)||''),'text/html').body.textContent.replace(/\s+\n/g,'\n').trim();
   const base='https://'+(j.server||'archive.org')+(j.dir||'');
-  const b={id,title:one(m.title)||id,creator:one(m.creator)||'',desc:d,
+  const b={id,title:one(m.title)||id,creator:one(m.creator)||'',desc:d,reader:readerOf(d)||readerOf(one(m.notes)),lang:one(m.language)||'',
     tracks:files.map((f,i)=>({name:f.title||f.name.replace(/(_64kb)?\.mp3$/i,'').replace(/_/g,' '),
       url:`https://archive.org/download/${encodeURIComponent(id)}/${f.name.split('/').map(encodeURIComponent).join('/')}`,len:parseLen(f.length)}))};
   meta.set(id,b);return b;
@@ -515,7 +550,7 @@ async function getMeta(id){
 function open(s){$(s).classList.add('open');$(s).scrollTop=0;history.pushState({s},'')}
 function closeS(s){$(s).classList.remove('open')}
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>history.back());
-addEventListener('popstate',()=>{['s-play','s-book'].forEach(s=>{if($(s).classList.contains('open')&&!(history.state&&history.state.s===s))closeS(s)})});
+addEventListener('popstate',()=>{['s-tts','s-play','s-book'].forEach(s=>{if($(s).classList.contains('open')&&!(history.state&&history.state.s===s))closeS(s)})});
 
 let shown=null;
 async function openBook(id){
@@ -526,16 +561,118 @@ async function openBook(id){
     const p=progress[id];const tot=b.tracks.reduce((a,t)=>a+t.len,0);
     $('b-body').innerHTML=`${covHTML(id,b.title,p?pctOf(p):null)}<h2>${esc(b.title)}</h2><p class="au">${esc(b.creator)}${tot?' · '+fmt(tot).replace(/:\d\d$/,'').replace(':','h')+(tot>=3600?'':' min'):''} · ${b.tracks.length} chap.</p>
       <div class="acts"><button class="btn" id="b-go">${ico.play}${p?'Reprendre':'Écouter'}</button>${p?'<button class="btn alt" id="b-restart">Depuis le début</button>':''}</div>
+      ${b.tracks.length?`<div class="voice" id="b-voice">Voix : <b id="b-reader">${esc(b.reader||'non indiquée')}</b><div class="vb"><button class="opt" id="b-pv">Écouter un extrait</button><button class="opt" id="b-vers">Autres versions</button><button class="opt" id="b-tts">Voix de synthèse</button></div><ul class="vers" id="b-vlist" hidden></ul></div>`:''}
       ${b.desc?`<div class="desc" id="b-desc">${esc(b.desc)}</div><button class="lnk" id="b-more">Lire la suite</button>`:''}
       <h3 style="font-size:19px;margin:10px 0 4px">Chapitres</h3>
       <ul class="ch">${b.tracks.map((t,i)=>`<li class="${p&&p.i===i?'cur':''}"><button data-i="${i}"><span class="n">${i+1}</span><span class="nm">${esc(t.name)}</span><span class="d">${t.len?fmt(t.len):''}</span></button></li>`).join('')}</ul>`;
     if(!b.tracks.length)$('b-body').insertAdjacentHTML('beforeend','<p class="msg">Ce livre n\'a pas de fichier audio lisible.</p>');
     $('b-go').onclick=()=>{p?play(b,p.i,p.t):play(b,0,0);open('s-play')};
+    if(b.tracks.length){
+      if(!b.reader)lvReader(b).then(r=>{if(r&&shown===id&&$('b-reader'))$('b-reader').textContent=r});
+      $('b-pv').onclick=e=>preview(id,e.target);
+      $('b-tts').onclick=()=>openTts(b.title.replace(/\s*\(.*$/,'')+' '+(b.creator||'').split(/[ ,]+/).filter(w=>w.length>3).pop(),true);
+      $('b-vers').onclick=async e=>{const l=$('b-vlist');if(!l.hidden){l.hidden=true;return}
+        l.hidden=false;l.innerHTML='<li class="count">Recherche des autres versions…</li>';
+        const vs=await findVersions(b);if(shown!==id)return;
+        l.innerHTML=vs.length?vs.map(v=>`<li><div class="vi">${esc(v.title)}<span>${esc(v.lang)}${v.reader?' · Voix : '+esc(v.reader):''}</span></div><button class="opt" data-pv="${esc(v.id)}">Extrait</button><button class="opt" data-open="${esc(v.id)}">Choisir</button></li>`).join(''):'<li class="count">Pas d\'autre version trouvée pour ce livre. Essaie la voix de synthèse.</li>'};
+      $('b-vlist').onclick=e=>{const a=e.target.closest('[data-pv]');if(a)return preview(a.dataset.pv,a);const o=e.target.closest('[data-open]');if(o){stopPreview();openBook(o.dataset.open)}};
+    }
     if(p)$('b-restart').onclick=()=>{play(b,0,0);open('s-play')};
     if(b.desc)$('b-more').onclick=e=>{$('b-desc').classList.toggle('full');e.target.textContent=$('b-desc').classList.contains('full')?'Réduire':'Lire la suite'};
     $('b-body').querySelector('.ch').onclick=e=>{const x=e.target.closest('button[data-i]');if(x){play(b,+x.dataset.i,0);open('s-play')}};
   }catch(e){if(shown===id)$('b-body').innerHTML='<p class="msg">Impossible de charger ce livre. Vérifie ta connexion.</p>'}
 }
+/* ---------- Voix : versions et extraits ---------- */
+function readerOf(t){const m=String(t||'').match(/(?:lu(?:e)? par|lecture\s*(?:par|:)|voix\s*:|lectrice\s*:|lecteur\s*:|read by|narrated by|reader\s*:|le[ií]do por|lectora?\s*:)\s*([^\n.,;()\[\]]{3,60})/i);return m?m[1].trim():''}
+async function lvReader(b){try{
+  const r=await fetch('https://librivox.org/api/feed/audiobooks/?format=json&extended=1&title='+encodeURIComponent('^'+b.title.slice(0,60)));if(!r.ok)return'';
+  const j=await r.json(),bk=(j.books||[]).find(x=>String(x.url_iarchive||'').includes(b.id))||(j.books||[])[0];
+  const names=[...new Set((bk&&bk.sections||[]).flatMap(s=>(s.readers||[]).map(x=>x.display_name)).filter(Boolean))];
+  const out=names.length>3?names.slice(0,3).join(', ')+'…':names.join(', ');if(out)b.reader=out;return out}catch(e){return''}}
+async function findVersions(b){
+  const w=b.title.replace(/\(.*?\)/g,' ').replace(/[^\p{L}\p{N}\s'-]/gu,' ').split(/\s+/).filter(x=>x.length>3).slice(0,4);if(!w.length)return[];
+  const au=(b.creator||'').replace(/[^\p{L}\s-]/gu,' ').split(/\s+/).sort((a,c)=>c.length-a.length)[0];
+  const p=new URLSearchParams({q:`collection:librivoxaudio AND mediatype:audio AND title:(${w.join(' AND ')})${au?` AND creator:(${au})`:''}`,rows:'15',output:'json'});
+  ['identifier','title','description','language'].forEach(f=>p.append('fl[]',f));p.append('sort[]','downloads desc');
+  try{const r=await fetch('https://archive.org/advancedsearch.php?'+p);if(!r.ok)return[];
+    return (await r.json()).response.docs.filter(d=>d.identifier!==b.id).map(d=>({id:d.identifier,title:one(d.title)||d.identifier,lang:one(d.language)||'',reader:readerOf(new DOMParser().parseFromString(String(one(d.description)||''),'text/html').body.textContent)}))}catch(e){return[]}}
+const pv=new Audio();let pvBtn=null,pvT=null;
+function stopPreview(){pv.pause();clearTimeout(pvT);if(pvBtn){pvBtn.textContent=pvBtn.dataset.lbl;pvBtn.classList.remove('on')}pvBtn=null}
+async function preview(id,btn){
+  if(pvBtn===btn){stopPreview();return}stopPreview();btn.dataset.lbl=btn.dataset.lbl||btn.textContent;pvBtn=btn;btn.textContent='Chargement…';
+  try{const b=await getMeta(id);const t=b.tracks[0];if(!t||pvBtn!==btn)throw 0;
+    au.pause();pv.src=t.url;pv.addEventListener('loadedmetadata',()=>{pv.currentTime=Math.min(90,(pv.duration||0)*.3);pv.play().catch(()=>{})},{once:true});pv.load();
+    btn.textContent='Stop';btn.classList.add('on');pvT=setTimeout(stopPreview,25000)}
+  catch(e){if(pvBtn===btn){stopPreview();toast('Extrait indisponible')}}}
+/* ---------- Voix de synthèse (texte Wikisource lu par le téléphone) ---------- */
+const WS={fr:'fr',es:'es',en:'en'},LC={fr:'fr-FR',es:'es-ES',en:'en-GB'};
+const FEM=/female|femme|woman|fem\b|am[ée]lie|audrey|aur[ée]lie|marie|julie|denise|hortense|virginie|claire|paulina|m[oó]nica|helena|laura|elvira|dalia|sabina|lucia|zira|samantha|karen|serena|tessa|susan|hazel|libby|sonia|fr-fr-x-(?:frc|vlf|fra)|es-es-x-(?:eec|eea)|en-gb-x-(?:gba|gbc|gbg)/i;
+let T=store.get('tts',{}),tts={page:'',w:'',title:'',chs:[],ch:0,sents:[],i:0,on:false,u:null},voices=[],wake=null;
+const TR=[1,1.15,1.3,.85,.7];let trI=store.get('ttsRate',0);
+function loadVoices(){voices=('speechSynthesis'in window)?speechSynthesis.getVoices():[];const l=(tts.w||WS[lang]),sel=$('t-voice');
+  const list=voices.filter(v=>v.lang.toLowerCase().startsWith(l)).sort((a,b)=>(FEM.test(b.name+' '+b.voiceURI)-FEM.test(a.name+' '+a.voiceURI))||(b.localService-a.localService));
+  sel.innerHTML=list.length?list.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)}${FEM.test(v.name+' '+v.voiceURI)?' (femme)':''}</option>`).join(''):'<option value="">Voix par défaut du téléphone</option>';
+  const saved=store.get('voice_'+l,'');if(saved&&list.some(v=>v.voiceURI===saved))sel.value=saved}
+if('speechSynthesis'in window){speechSynthesis.onvoiceschanged=loadVoices}
+const curVoice=()=>voices.find(v=>v.voiceURI===$('t-voice').value)||null;
+$('t-voice').onchange=()=>{store.set('voice_'+(tts.w||WS[lang]),$('t-voice').value);if(tts.on){stopSpeak();speak()}};
+$('t-test').onclick=()=>{if(!('speechSynthesis'in window))return toast('Synthèse vocale non disponible');speechSynthesis.cancel();
+  const l=tts.w||WS[lang],u=new SpeechSynthesisUtterance({fr:'Bonjour, je serai ta lectrice.',es:'Hola, seré tu lectora.',en:'Hello, I will be your reader.'}[l]);
+  u.voice=curVoice();u.lang=u.voice?u.voice.lang:LC[l];u.rate=TR[trI];speechSynthesis.speak(u)};
+function openTts(q,auto){stopPreview();open('s-tts');loadVoices();$('t-rate').textContent=`Vitesse ${String(TR[trI]).replace('.',',')}×`;
+  if(q){$('t-q').value=q;wsSearch(q,auto)}else if(T.page&&!tts.page){$('t-q').value='';$('t-res').innerHTML=`<li><button data-p="${esc(T.page)}" data-w="${esc(T.w)}">Reprendre : ${esc(T.title)}<small>${esc(T.chName||'')}</small></button></li>`}}
+$('lib-tts').onclick=()=>openTts('');
+async function wsApi(w,params){const r=await fetch(`https://${w}.wikisource.org/w/api.php?`+new URLSearchParams({...params,format:'json',origin:'*'}));if(!r.ok)throw new Error(r.status);return r.json()}
+async function wsSearch(q,auto){const w=WS[lang];$('t-res').innerHTML='<li class="count">Recherche sur Wikisource…</li>';
+  try{const j=await wsApi(w,{action:'query',list:'search',srsearch:q,srnamespace:'0',srlimit:'10'});const hits=(j.query&&j.query.search)||[];
+    $('t-res').innerHTML=hits.length?hits.map(h=>`<li><button data-p="${esc(h.title)}" data-w="${w}">${esc(h.title)}<small>${esc(new DOMParser().parseFromString(h.snippet||'','text/html').body.textContent.slice(0,90))}…</small></button></li>`).join(''):'<li class="count">Aucun texte trouvé. Essaie avec moins de mots (juste le titre).</li>'}
+  catch(e){$('t-res').innerHTML='<li class="count">Wikisource ne répond pas. Vérifie ta connexion.</li>'}}
+$('t-form').onsubmit=e=>{e.preventDefault();const q=$('t-q').value.trim();if(q){$('t-q').blur();wsSearch(q)}};
+$('t-res').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const same=T.page===b.dataset.p;loadWork(b.dataset.p,b.dataset.w,same?T.ch:0,same?T.i:0)};
+function textOf(html){const d=new DOMParser().parseFromString(html,'text/html');
+  d.querySelectorAll('style,script,table,sup,.reference,.mw-references-wrap,.references,.mw-editsection,.noprint,.ws-noexport,.ws-summary,#headertemplate,.headertemplate,.navbox,.mw-heading,h1,h2,h3,.pagenum,.ws-pagenum').forEach(x=>x.remove());
+  return [...d.querySelectorAll('p,.poem,dd,li')].map(x=>x.textContent.replace(/\s+/g,' ').trim()).filter(t=>t.length>1).join('\n')}
+function chunk(t){const out=[];(t.match(/[^.!?…]+(?:[.!?…]+[»"”)]*|$)/g)||[]).forEach(s=>{s=s.trim();if(!s)return;
+  while(s.length>230){let k=s.lastIndexOf(',',220);if(k<80)k=s.lastIndexOf(' ',220);out.push(s.slice(0,k+1));s=s.slice(k+1).trim()}if(s)out.push(s)});return out}
+async function loadWork(page,w,ch,i){stopSpeak();$('t-res').innerHTML='<li class="count">Chargement du texte…</li>';
+  try{const j=await wsApi(w,{action:'parse',page,prop:'text|links',redirects:'1'});const P=j.parse;
+    const chs=[...new Set((P.links||[]).filter(l=>l.ns===0&&l['*'].startsWith(P.title+'/')).map(l=>l['*']))];
+    tts={...tts,page:P.title,w,title:P.title.split('/')[0],chs:chs.length>1?chs:[P.title],ch:0,sents:[],i:0};
+    if(chs.length>1)await loadCh(Math.min(ch||0,chs.length-1),i||0);else{tts.sents=chunk(textOf(P.text['*']));tts.i=Math.min(i||0,Math.max(0,tts.sents.length-1))}
+    $('t-res').innerHTML='';$('t-read').hidden=false;$('t-title').textContent=tts.title;loadVoices();renderTts();saveTts();
+    if(!tts.sents.length)$('t-box').innerHTML='<p class="pv">Cette page ne contient pas de texte lisible. Essaie un autre résultat.</p>'}
+  catch(e){$('t-res').innerHTML='<li class="count">Impossible de charger ce texte.</li>'}}
+async function loadCh(c,i){const page=tts.chs[c];$('t-box').innerHTML='<p class="pv">Chargement du chapitre…</p>';
+  const j=await wsApi(tts.w,{action:'parse',page,prop:'text',redirects:'1'});tts.ch=c;tts.sents=chunk(textOf(j.parse.text['*']));tts.i=Math.min(i||0,Math.max(0,tts.sents.length-1))}
+const chName=()=>tts.chs.length>1?tts.chs[tts.ch].slice(tts.page.length+1).replace(/_/g,' '):'';
+function renderTts(){const s=tts.sents,i=tts.i;
+  $('t-ch').textContent=(tts.chs.length>1?`Chapitre ${tts.ch+1} sur ${tts.chs.length} · ${chName()}`:'')+(s.length?`${tts.chs.length>1?' · ':''}${Math.round(i/s.length*100)} %`:'');
+  $('t-box').innerHTML=s.length?`<span class="pv">${esc(s.slice(Math.max(0,i-2),i).join(' '))}</span> <mark>${esc(s[i]||'')}</mark> <span class="pv">${esc(s.slice(i+1,i+4).join(' '))}</span>`:'';
+  $('t-play').innerHTML=tts.on?ico.pause:ico.play;$('t-play').setAttribute('aria-label',tts.on?'Pause':'Lecture');
+  $('t-chlist').innerHTML=tts.chs.length>1?tts.chs.map((c,k)=>`<li><button data-c="${k}" style="${k===tts.ch?'color:var(--ac);font-weight:600':''}">${k+1}. ${esc(c.slice(tts.page.length+1).replace(/_/g,' '))}</button></li>`).join(''):''}
+function saveTts(){T={page:tts.page,w:tts.w,title:tts.title,ch:tts.ch,i:tts.i,chName:chName()};store.set('tts',T)}
+function stopSpeak(){tts.on=false;if(tts.u)tts.u.dead=true;if('speechSynthesis'in window)speechSynthesis.cancel();if(wake){wake.release().catch(()=>{});wake=null}}
+async function speak(){if(!('speechSynthesis'in window))return toast('Synthèse vocale non disponible sur ce téléphone');
+  if(!tts.sents.length)return;au.pause();stopPreview();tts.on=true;renderTts();
+  try{if(!wake&&navigator.wakeLock)wake=await navigator.wakeLock.request('screen')}catch(e){}
+  const say=()=>{if(!tts.on)return;
+    if(tts.i>=tts.sents.length){if(tts.ch<tts.chs.length-1){loadCh(tts.ch+1,0).then(()=>{renderTts();say()}).catch(()=>{stopSpeak();renderTts();toast('Chapitre suivant introuvable')});return}
+      stopSpeak();tts.i=Math.max(0,tts.sents.length-1);renderTts();toast('Texte terminé');return}
+    const u=new SpeechSynthesisUtterance(tts.sents[tts.i]);u.voice=curVoice();u.lang=u.voice?u.voice.lang:LC[tts.w]||'fr-FR';u.rate=TR[trI];tts.u=u;
+    u.onend=()=>{if(u.dead||!tts.on)return;tts.i++;countTts();saveTts();renderTts();say()};
+    u.onerror=ev=>{if(u.dead||ev.error==='interrupted'||ev.error==='canceled')return;stopSpeak();renderTts();toast('La voix s\'est arrêtée')};
+    speechSynthesis.speak(u)};
+  say()}
+let ttsWall=0;function countTts(){const now=Date.now();if(ttsWall){const k=dkey(new Date());stats.days[k]=secsOn(k)+Math.min(now-ttsWall,60000)/1000}ttsWall=now;store.set('stats',stats)}
+$('t-play').onclick=()=>{if(tts.on){stopSpeak();ttsWall=0;renderTts()}else{ttsWall=Date.now();speak()}};
+const jump=d=>{const was=tts.on;stopSpeak();tts.i=Math.max(0,Math.min(tts.sents.length-1,tts.i+d));renderTts();saveTts();if(was)speak()};
+$('t-back').onclick=()=>jump(-1);$('t-fwd').onclick=()=>jump(1);
+const goCh=async c=>{if(c<0||c>=tts.chs.length||tts.chs.length<2)return;const was=tts.on;stopSpeak();try{await loadCh(c,0)}catch(e){toast('Chapitre introuvable')}renderTts();saveTts();if(was)speak()};
+$('t-prevc').onclick=()=>goCh(tts.ch-1);$('t-nextc').onclick=()=>goCh(tts.ch+1);
+$('t-chs').onclick=()=>{$('t-chlist').hidden=!$('t-chlist').hidden};
+$('t-chlist').onclick=e=>{const b=e.target.closest('[data-c]');if(b){$('t-chlist').hidden=true;goCh(+b.dataset.c)}};
+$('t-rate').onclick=()=>{trI=(trI+1)%TR.length;store.set('ttsRate',trI);$('t-rate').textContent=`Vitesse ${String(TR[trI]).replace('.',',')}×`;$('t-rate').classList.toggle('on',trI!==0);if(tts.on){stopSpeak();speak()}};
+au.addEventListener('play',()=>{if(tts.on){stopSpeak();renderTts()}});
 function favBtn(){const on=!!favs[shown];$('b-fav').innerHTML=on?ico.heart:ico.heartO;$('b-fav').style.color=on?'var(--ac)':''}
 $('b-fav').onclick=()=>{const b=meta.get(shown);if(favs[shown])delete favs[shown];else{favs[shown]={title:b?b.title:shown,creator:b?b.creator:''};toast('Ajouté à tes favoris')}store.set('favs',favs);favBtn()};
 
