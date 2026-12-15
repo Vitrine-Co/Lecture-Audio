@@ -1,0 +1,37 @@
+name: Mise à jour des épisodes
+
+on:
+  schedule:
+    - cron: "17 4 * * *"   # chaque nuit vers 5h (heure de Paris)
+  workflow_dispatch:        # bouton "Run workflow" dans l'onglet Actions
+  push:
+    paths:
+      - "scripts/**"
+      - ".github/workflows/maj-episodes.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: maj-episodes
+  cancel-in-progress: false
+
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Récupérer les épisodes
+        run: python scripts/build_feed.py
+      - name: Enregistrer episodes.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add episodes.json
+          if git diff --cached --quiet; then echo "Rien de nouveau"; exit 0; fi
+          git commit -m "Épisodes mis à jour"
+          git pull --rebase
+          git push

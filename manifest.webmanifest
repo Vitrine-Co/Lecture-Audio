@@ -1,7 +1,7 @@
 {
-  "name": "Écoute – livres audio",
+  "name": "Écoute – psychologie en 30 min",
   "short_name": "Écoute",
-  "description": "Des milliers de livres audio gratuits, classés par genre.",
+  "description": "Des épisodes courts sur la psychologie, l’estime de soi et les choix de vie.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

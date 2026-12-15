@@ -1,10 +1,17 @@
-ÉCOUTE – installation sur ton téléphone (5 min)
+ÉCOUTE – psychologie en 30 min max
 
-1. Sur GitHub, crée un dépôt (ex. "ecoute") et envoie-y tous ces fichiers.
-2. Settings > Pages > Source : "Deploy from a branch", branche main, dossier / (root).
-3. Ouvre https://TON-PSEUDO.github.io/ecoute/ dans Chrome sur ton Redmi.
-4. Menu ⋮ > "Ajouter à l'écran d'accueil" / "Installer l'application".
+Comment ça marche
+- Chaque nuit, GitHub lance scripts/build_feed.py (onglet Actions > "Mise à jour des épisodes").
+- Le script récupère les derniers épisodes de podcasts francophones (Change ma vie, Émotions,
+  Fabrice Midal, Powa, Maud Ankaoua, L'Atelier Psy…), garde ceux de 4 à 30 min,
+  les range par thème et écrit episodes.json. L'appli lit ce fichier.
 
-(Ça marche aussi en glissant le dossier sur app.netlify.com/drop.)
-Ouvrir index.html directement depuis les fichiers du téléphone ne marche PAS :
-il faut une adresse https.
+Première mise en route
+1. Envoie ces fichiers sur le dépôt (branche main).
+2. Onglet Actions > "Mise à jour des épisodes" > Run workflow (sinon il se lance tout seul au push).
+3. S'il échoue avec "Permission denied" : Settings > Actions > General > Workflow permissions
+   > "Read and write permissions" > Save, puis relance.
+4. Quelques minutes plus tard, episodes.json apparaît et l'appli se remplit.
+
+Ajouter / retirer un podcast : modifie la liste SOURCES en haut de scripts/build_feed.py.
+Dans l'appli, "Ma liste > Mes voix" permet aussi de masquer un podcast sans toucher au code.
