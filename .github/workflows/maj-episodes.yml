@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: write
+  pages: write
 
 concurrency:
   group: maj-episodes
@@ -35,3 +36,8 @@ jobs:
           git commit -m "Épisodes mis à jour"
           git pull --rebase
           git push
+      - name: Republier le site
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Republication à faire à la main"
